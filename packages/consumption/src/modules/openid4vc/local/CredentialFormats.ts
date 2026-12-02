@@ -1,7 +1,7 @@
 /* eslint-disable @typescript-eslint/naming-convention -- OpenID4VC and DCQL use standardized field names. */
 import { VerifiableCredential } from "@nmshd/content";
 import { zClientMetadata } from "@openid4vc/openid4vp";
-import { CoseKey } from "@owf/cose";
+import { CoseKey, SignatureAlgorithm } from "@owf/cose";
 import { Jwk, zJwk } from "@owf/jose";
 import { DeviceRequest, DocRequest, Holder as MdocHolder, IssuerSigned, ItemsRequest, SessionTranscript } from "@owf/mdoc";
 import { SdJwtVcInstance } from "@sd-jwt/sd-jwt-vc";
@@ -315,13 +315,16 @@ export class CredentialFormats {
                               },
                               this.cryptography.mdocContext
                           );
+                const holderAlgorithm = this.cryptography.algorithm(holderKey);
+                const signingKey = CoseKey.fromJwk({ ...holderKey, alg: holderAlgorithm });
+                const algorithm = holderAlgorithm === "ES256" ? SignatureAlgorithm.ES256 : SignatureAlgorithm.EdDSA;
                 const response = await MdocHolder.createDeviceResponseForDeviceRequest(
                     {
                         deviceRequest: DeviceRequest.create({
                             docRequests: [DocRequest.create({ itemsRequest: ItemsRequest.create({ docType: issuerSigned.issuerAuth.mobileSecurityObject.docType, namespaces }) })]
                         }),
                         sessionTranscript,
-                        documents: [{ issuerSigned, docRequestIndex: 0, signature: { signingKey: CoseKey.fromJwk({ ...holderKey, alg: this.cryptography.algorithm(holderKey) }) } }]
+                        documents: [{ issuerSigned, docRequestIndex: 0, signature: { signingKey, algorithm } }]
                     },
                     this.cryptography.mdocContext
                 );

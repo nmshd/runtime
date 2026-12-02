@@ -333,10 +333,7 @@ export class OpenId4VcCrypto {
             fetch: this.fetchInstance,
             crypto: {
                 random: (length) => this.requireWebCrypto().getRandomValues(new Uint8Array(length)),
-                digest: ({ bytes, digestAlgorithm }) => this.hash(bytes, digestAlgorithm),
-                hdkf: () => {
-                    throw new Error("mdoc MAC authentication is not supported");
-                }
+                digest: ({ bytes, digestAlgorithm }) => this.hash(bytes, digestAlgorithm)
             },
             cose: {
                 sign1: {
@@ -361,14 +358,6 @@ export class OpenId4VcCrypto {
                             new Uint8Array(signature),
                             new Uint8Array(toBeVerified)
                         );
-                    }
-                },
-                mac0: {
-                    authenticate: () => {
-                        throw new Error("mdoc MAC authentication is not supported");
-                    },
-                    verify: () => {
-                        throw new Error("mdoc MAC authentication is not supported");
                     }
                 }
             },

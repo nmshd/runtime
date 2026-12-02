@@ -501,6 +501,7 @@ describe.each<OpenId4VcCredentialFormat>(["dc+sd-jwt", "mso_mdoc", "jwt_vc_json"
             const deviceResponse = DeviceResponse.fromEncodedForOid4Vp(presentation);
 
             expect(deviceResponse.documents![0].issuerSigned.getPrettyClaims(namespace)).toStrictEqual({ given_name: "Alice" });
+            expect(deviceResponse.documents![0].deviceSigned.deviceAuth.deviceSignature?.algorithm).toBe(SignatureAlgorithm.ES256);
 
             const transcript = await SessionTranscript.forOid4Vp(
                 {
@@ -884,6 +885,7 @@ test("receives and presents mdoc credentials with an Ed25519 holder key", async 
     await fixture.holder.acceptAuthorizationRequest(request, attribute);
 
     const response = DeviceResponse.fromEncodedForOid4Vp(fixture.submitted.vp_token.credential[0]);
+    expect(response.documents![0].deviceSigned.deviceAuth.deviceSignature?.algorithm).toBe(SignatureAlgorithm.EdDSA);
     const transcript = await SessionTranscript.forOid4Vp(
         { clientId: request.authorizationRequestPayload.client_id, nonce: request.authorizationRequestPayload.nonce, responseUri: `${verifier}/response` },
         fixture.crypto.mdocContext
