@@ -41,7 +41,6 @@ export class VerifiableCredential extends AbstractAttributeValue implements IVer
     @validate({ nullable: true })
     public displayInformationCachedImages?: DisplayInformationCachedImages[];
 
-    // Issuer-provided per-claim metadata (labels, mandatory flags). Kept as plain data, like displayInformation.
     @serialize({ any: true })
     @validate({ nullable: true, max: PROPRIETARY_ATTRIBUTE_MAX_DESCRIPTION_LENGTH })
     public claimsMetadata?: OpenId4VcClaimMetadata[];

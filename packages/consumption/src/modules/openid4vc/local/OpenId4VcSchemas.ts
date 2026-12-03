@@ -20,7 +20,6 @@ export const displayInformationSchema = z
     )
     .optional();
 
-// OpenID4VCI 1.0, Appendix B.2: credential_metadata.claims. Unknown members are kept for forward compatibility.
 export const claimsMetadataSchema = z.array(
     z
         .object({

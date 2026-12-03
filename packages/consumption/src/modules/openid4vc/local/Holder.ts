@@ -165,8 +165,6 @@ export class Holder {
                     claimFormat: format,
                     encoded,
                     displayInformation: displayInformationSchema.parse(configuration.credential_metadata?.display ?? configuration.display),
-                    // Claim labels are cosmetic: anything that is not the OpenID4VCI 1.0 claims array (e.g. the pre-1.0 claims map) is dropped
-                    // instead of failing issuance. Malformed 1.0 claims never get here, as the OpenID4VCI library rejects the whole configuration.
                     claimsMetadata: claimsMetadataSchema.safeParse(configuration.credential_metadata?.claims ?? configuration.claims).data
                 };
 
