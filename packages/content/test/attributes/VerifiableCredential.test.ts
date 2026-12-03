@@ -27,3 +27,39 @@ test.each(["dc+sd-jwt", "mso_mdoc", "jwt_vc_json"])("preserves %s credentials an
     expect(restoredToken.displayInformation?.[0].name).toBe("Test credential");
     expect(restoredToken.toJSON().displayInformation).toStrictEqual(credential.displayInformation);
 });
+
+describe("claimsMetadata", () => {
+    const claimsMetadata = [
+        { path: ["given_name"], mandatory: true, display: [{ name: "Given name", locale: "en-US" }] },
+        { path: ["address", "street_address"], display: [{ name: "Straße", locale: "de-DE" }] },
+        { path: ["nationalities", null] },
+        { path: ["degrees", 0, "type"], mandatory: false },
+        { path: ["org.iso.18013.5.1", "family_name"], display: [{ name: "Family name" }], svg_id: "family_name" }
+    ];
+
+    test("round-trips claimsMetadata on a VerifiableCredential", () => {
+        const content = VerifiableCredential.from({ type: "dc+sd-jwt", value: "encoded-credential", claimsMetadata });
+        const restored = VerifiableCredential.from(JSON.parse(JSON.stringify(content)));
+
+        expect(restored.claimsMetadata).toStrictEqual(claimsMetadata);
+        expect(restored.toJSON().claimsMetadata).toStrictEqual(claimsMetadata);
+    });
+
+    test("round-trips claimsMetadata on a TokenContentVerifiablePresentation", () => {
+        const token = TokenContentVerifiablePresentation.from({ type: "dc+sd-jwt", value: "presentation", claimsMetadata });
+        const restored = TokenContentVerifiablePresentation.from(JSON.parse(JSON.stringify(token)));
+
+        expect(restored.claimsMetadata).toStrictEqual(claimsMetadata);
+        expect(restored.toJSON().claimsMetadata).toStrictEqual(claimsMetadata);
+    });
+
+    test("deserializes JSON without claimsMetadata", () => {
+        const credential = VerifiableCredential.from({ "@type": "VerifiableCredential", type: "dc+sd-jwt", value: "encoded-credential" } as VerifiableCredentialJSON);
+        const token = TokenContentVerifiablePresentation.from({ type: "dc+sd-jwt", value: "presentation" });
+
+        expect(credential.claimsMetadata).toBeUndefined();
+        expect(credential.toJSON().claimsMetadata).toBeUndefined();
+        expect(token.claimsMetadata).toBeUndefined();
+        expect(token.toJSON().claimsMetadata).toBeUndefined();
+    });
+});
