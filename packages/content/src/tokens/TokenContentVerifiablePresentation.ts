@@ -1,19 +1,21 @@
 import { ISerializable, Serializable, serialize, type, validate } from "@js-soft/ts-serval";
 import { ContentJSON } from "../ContentJSON";
 import { PROPRIETARY_ATTRIBUTE_MAX_DESCRIPTION_LENGTH } from "../attributes";
-import type { OpenId4VcDisplayInformation, OpenId4VcJsonObject } from "../openid4vc";
+import type { OpenId4VcClaimMetadata, OpenId4VcDisplayInformation, OpenId4VcJsonObject } from "../openid4vc";
 
 export interface TokenContentVerifiablePresentationJSON extends ContentJSON {
     "@type": "TokenContentVerifiablePresentation";
     value: string | OpenId4VcJsonObject;
     type: string;
     displayInformation?: OpenId4VcDisplayInformation[];
+    claimsMetadata?: OpenId4VcClaimMetadata[];
 }
 
 export interface ITokenContentVerifiablePresentation extends ISerializable {
     value: string | OpenId4VcJsonObject;
     type: string;
     displayInformation?: OpenId4VcDisplayInformation[];
+    claimsMetadata?: OpenId4VcClaimMetadata[];
 }
 
 @type("TokenContentVerifiablePresentation")
@@ -30,6 +32,10 @@ export class TokenContentVerifiablePresentation extends Serializable implements 
     @serialize({ any: true })
     @validate({ nullable: true, max: PROPRIETARY_ATTRIBUTE_MAX_DESCRIPTION_LENGTH })
     public displayInformation?: OpenId4VcDisplayInformation[];
+
+    @serialize({ any: true })
+    @validate({ nullable: true, max: PROPRIETARY_ATTRIBUTE_MAX_DESCRIPTION_LENGTH })
+    public claimsMetadata?: OpenId4VcClaimMetadata[];
 
     public static from(value: ITokenContentVerifiablePresentation | Omit<TokenContentVerifiablePresentationJSON, "@type">): TokenContentVerifiablePresentation {
         return this.fromAny(value);

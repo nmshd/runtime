@@ -1928,6 +1928,12 @@ export const CanCreateOutgoingRequestRequest: any = {
                     "items": {
                         "$ref": "#/definitions/DisplayInformationCachedImagesJSON"
                     }
+                },
+                "claimsMetadata": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/OpenId4VcClaimMetadata"
+                    }
                 }
             },
             "required": [
@@ -2070,6 +2076,43 @@ export const CanCreateOutgoingRequestRequest: any = {
                 "@type"
             ],
             "additionalProperties": false
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
+            "additionalProperties": {}
         },
         "WebsiteJSON": {
             "type": "object",
@@ -4249,6 +4292,12 @@ export const CompleteOutgoingRequestRequest: any = {
                     "items": {
                         "$ref": "#/definitions/DisplayInformationCachedImagesJSON"
                     }
+                },
+                "claimsMetadata": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/OpenId4VcClaimMetadata"
+                    }
                 }
             },
             "required": [
@@ -4391,6 +4440,43 @@ export const CompleteOutgoingRequestRequest: any = {
                 "@type"
             ],
             "additionalProperties": false
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
+            "additionalProperties": {}
         },
         "WebsiteJSON": {
             "type": "object",
@@ -6486,6 +6572,12 @@ export const CreateAndCompleteOutgoingRequestFromRelationshipTemplateResponseReq
                     "items": {
                         "$ref": "#/definitions/DisplayInformationCachedImagesJSON"
                     }
+                },
+                "claimsMetadata": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/OpenId4VcClaimMetadata"
+                    }
                 }
             },
             "required": [
@@ -6628,6 +6720,43 @@ export const CreateAndCompleteOutgoingRequestFromRelationshipTemplateResponseReq
                 "@type"
             ],
             "additionalProperties": false
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
+            "additionalProperties": {}
         },
         "WebsiteJSON": {
             "type": "object",
@@ -9349,6 +9478,12 @@ export const CreateOutgoingRequestRequest: any = {
                     "items": {
                         "$ref": "#/definitions/DisplayInformationCachedImagesJSON"
                     }
+                },
+                "claimsMetadata": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/OpenId4VcClaimMetadata"
+                    }
                 }
             },
             "required": [
@@ -9491,6 +9626,43 @@ export const CreateOutgoingRequestRequest: any = {
                 "@type"
             ],
             "additionalProperties": false
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
+            "additionalProperties": {}
         },
         "WebsiteJSON": {
             "type": "object",
@@ -12684,6 +12856,12 @@ export const ReceivedIncomingRequestRequest: any = {
                     "items": {
                         "$ref": "#/definitions/DisplayInformationCachedImagesJSON"
                     }
+                },
+                "claimsMetadata": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/OpenId4VcClaimMetadata"
+                    }
                 }
             },
             "required": [
@@ -12826,6 +13004,43 @@ export const ReceivedIncomingRequestRequest: any = {
                 "@type"
             ],
             "additionalProperties": false
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
+            "additionalProperties": {}
         },
         "WebsiteJSON": {
             "type": "object",
@@ -17013,6 +17228,12 @@ export const SucceedOwnIdentityAttributeRequest: any = {
                     "items": {
                         "$ref": "#/definitions/DisplayInformationCachedImagesJSON"
                     }
+                },
+                "claimsMetadata": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/OpenId4VcClaimMetadata"
+                    }
                 }
             },
             "required": [
@@ -17155,6 +17376,43 @@ export const SucceedOwnIdentityAttributeRequest: any = {
                 "@type"
             ],
             "additionalProperties": false
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
+            "additionalProperties": {}
         },
         "WebsiteJSON": {
             "type": "object",
@@ -19387,6 +19645,12 @@ export const RequestCredentialsRequest: any = {
                             "items": {
                                 "$ref": "#/definitions/OpenId4VcDisplayInformation"
                             }
+                        },
+                        "claims": {
+                            "type": "array",
+                            "items": {
+                                "$ref": "#/definitions/OpenId4VcClaimMetadata"
+                            }
                         }
                     },
                     "additionalProperties": {}
@@ -19502,6 +19766,43 @@ export const RequestCredentialsRequest: any = {
                 }
             },
             "additionalProperties": {}
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
+            "additionalProperties": {}
         }
     }
 }
@@ -19582,6 +19883,12 @@ export const StoreCredentialsRequest: any = {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/DisplayInformationCachedImagesJSON"
+                    }
+                },
+                "claimsMetadata": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/OpenId4VcClaimMetadata"
                     }
                 }
             },
@@ -19701,6 +20008,43 @@ export const StoreCredentialsRequest: any = {
                 "@type"
             ],
             "additionalProperties": false
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
+            "additionalProperties": {}
         }
     }
 }
@@ -19811,6 +20155,12 @@ export const VerifyPresentationTokenRequest: any = {
                     "type": "array",
                     "items": {
                         "$ref": "#/definitions/OpenId4VcDisplayInformation"
+                    }
+                },
+                "claimsMetadata": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/OpenId4VcClaimMetadata"
                     }
                 }
             },
@@ -19925,6 +20275,43 @@ export const VerifyPresentationTokenRequest: any = {
                     "type": "string"
                 }
             },
+            "additionalProperties": {}
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
             "additionalProperties": {}
         },
         "PasswordProtectionDTO": {
@@ -24174,6 +24561,12 @@ export const VerifiableCredential: any = {
                     "items": {
                         "$ref": "#/definitions/DisplayInformationCachedImages"
                     }
+                },
+                "claimsMetadata": {
+                    "type": "array",
+                    "items": {
+                        "$ref": "#/definitions/OpenId4VcClaimMetadata"
+                    }
                 }
             },
             "required": [
@@ -24316,6 +24709,43 @@ export const VerifiableCredential: any = {
                 "@type"
             ],
             "additionalProperties": false
+        },
+        "OpenId4VcClaimMetadata": {
+            "type": "object",
+            "properties": {
+                "path": {
+                    "type": "array",
+                    "items": {
+                        "type": [
+                            "string",
+                            "number",
+                            "null"
+                        ]
+                    }
+                },
+                "mandatory": {
+                    "type": "boolean"
+                },
+                "display": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string"
+                            },
+                            "locale": {
+                                "type": "string"
+                            }
+                        },
+                        "additionalProperties": {}
+                    }
+                }
+            },
+            "required": [
+                "path"
+            ],
+            "additionalProperties": {}
         }
     }
 }

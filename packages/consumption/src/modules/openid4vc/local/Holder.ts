@@ -15,7 +15,7 @@ import { CredentialFormats } from "./CredentialFormats";
 import { KeyStorage } from "./KeyStorage";
 import { OpenId4VcCredentialFormat } from "./OpenId4VcCredentialFormat";
 import { OpenId4VcCrypto } from "./OpenId4VcCrypto";
-import { displayInformationSchema } from "./OpenId4VcSchemas";
+import { claimsMetadataSchema, displayInformationSchema } from "./OpenId4VcSchemas";
 import { OpenId4VciCredentialResponseJSON } from "./OpenId4VciCredentialResponseJSON";
 import { OpenId4VciResolvedCredentialOffer } from "./OpenId4VciResolvedCredentialOffer";
 import { OpenId4VpDcqlQuery } from "./OpenId4VpDcqlQuery";
@@ -164,7 +164,10 @@ export class Holder {
                 const response: OpenId4VciCredentialResponseJSON = {
                     claimFormat: format,
                     encoded,
-                    displayInformation: displayInformationSchema.parse(configuration.credential_metadata?.display ?? configuration.display)
+                    displayInformation: displayInformationSchema.parse(configuration.credential_metadata?.display ?? configuration.display),
+                    // Claim labels are cosmetic: anything that is not the OpenID4VCI 1.0 claims array (e.g. the pre-1.0 claims map) is dropped
+                    // instead of failing issuance. Malformed 1.0 claims never get here, as the OpenID4VCI library rejects the whole configuration.
+                    claimsMetadata: claimsMetadataSchema.safeParse(configuration.credential_metadata?.claims ?? configuration.claims).data
                 };
 
                 await this.formats.assertHolderBinding(VerifiableCredential.from({ value: encoded, type: response.claimFormat }), publicJwk);
@@ -186,7 +189,8 @@ export class Holder {
                 value: response.encoded,
                 type: response.claimFormat,
                 displayInformation: response.displayInformation,
-                displayInformationCachedImages: response.displayInformationCachedImages
+                displayInformationCachedImages: response.displayInformationCachedImages,
+                claimsMetadata: response.claimsMetadata
             })
         );
 
@@ -340,7 +344,12 @@ export class Holder {
             .sdJwt(holderKey)
             .present(credential.value, undefined, { kb: { payload: { aud: "defaultPresentationAudience", nonce, iat: Math.floor(Date.now() / 1000) } } });
 
-        return TokenContentVerifiablePresentation.from({ value, type: credential.type, displayInformation: credential.displayInformation });
+        return TokenContentVerifiablePresentation.from({
+            value,
+            type: credential.type,
+            displayInformation: credential.displayInformation,
+            claimsMetadata: credential.claimsMetadata
+        });
     }
 
     public async verifyPresentationTokenContent(content: TokenContentVerifiablePresentation, expectedNonce: string): Promise<{ isValid: boolean; error?: Error }> {

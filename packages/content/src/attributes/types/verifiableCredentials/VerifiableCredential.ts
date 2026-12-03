@@ -1,5 +1,5 @@
 import { serialize, type, validate } from "@js-soft/ts-serval";
-import type { OpenId4VcDisplayInformation, OpenId4VcJsonObject } from "../../../openid4vc";
+import type { OpenId4VcClaimMetadata, OpenId4VcDisplayInformation, OpenId4VcJsonObject } from "../../../openid4vc";
 import { AbstractAttributeValue, AbstractAttributeValueJSON, IAbstractAttributeValue } from "../../AbstractAttributeValue";
 import { RenderHints, RenderHintsEditType, RenderHintsTechnicalType, ValueHints } from "../../hints";
 import { PROPRIETARY_ATTRIBUTE_MAX_DESCRIPTION_LENGTH } from "../proprietary";
@@ -11,6 +11,7 @@ export interface VerifiableCredentialJSON extends AbstractAttributeValueJSON {
     type: string;
     displayInformation?: OpenId4VcDisplayInformation[];
     displayInformationCachedImages?: DisplayInformationCachedImagesJSON[];
+    claimsMetadata?: OpenId4VcClaimMetadata[];
 }
 
 export interface IVerifiableCredential extends IAbstractAttributeValue {
@@ -18,6 +19,7 @@ export interface IVerifiableCredential extends IAbstractAttributeValue {
     type: string;
     displayInformation?: OpenId4VcDisplayInformation[];
     displayInformationCachedImages?: IDisplayInformationCachedImages[];
+    claimsMetadata?: OpenId4VcClaimMetadata[];
 }
 
 @type("VerifiableCredential")
@@ -38,6 +40,11 @@ export class VerifiableCredential extends AbstractAttributeValue implements IVer
     @serialize()
     @validate({ nullable: true })
     public displayInformationCachedImages?: DisplayInformationCachedImages[];
+
+    // Issuer-provided per-claim metadata (labels, mandatory flags). Kept as plain data, like displayInformation.
+    @serialize({ any: true })
+    @validate({ nullable: true, max: PROPRIETARY_ATTRIBUTE_MAX_DESCRIPTION_LENGTH })
+    public claimsMetadata?: OpenId4VcClaimMetadata[];
 
     public static get valueHints(): ValueHints {
         return ValueHints.from({});
