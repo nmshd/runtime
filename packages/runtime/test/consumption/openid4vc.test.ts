@@ -13,7 +13,7 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import { StartedTestContainer } from "testcontainers";
 import { startEudiplo } from "../../../../.dev/eudiplo/startEudiplo";
-import { LocalAttributeDTO } from "../../src";
+import { LocalAttributeDTO, ShareCredentialOfferRequestItemDVO } from "../../src";
 import { establishRelationship, RuntimeServiceProvider, syncUntilHasMessageWithRequest, syncUntilHasMessageWithResponse, TestRuntimeServices } from "../lib";
 
 const eudiploBaseUrl = "http://localhost:3000";
@@ -34,6 +34,7 @@ const eudiploClientSecret = "hgHrws1JR7sS24WR1IimsVdHAT0ddlgOB3dObaGSAEOo8JSFk3N
 
 const eudiploPresentationConfigurationId = "test";
 const eudiploCredentialConfigurationId = "test";
+const testCredentialClaimsMetadata = [{ path: ["test"], mandatory: true, display: [{ name: "test", locale: "en-US" }] }];
 
 let eudiploClient: EudiploClient;
 
@@ -693,6 +694,65 @@ describe("credential issuance", () => {
         expect(result.value.credentialResponses).toHaveLength(1);
         expect(result.value.credentialResponses[0].claimFormat).toBe("mso_mdoc");
     });
+
+    describe("claim metadata", () => {
+        test("return the issuer's claim metadata with an issued credential", async () => {
+            // Arrange
+            const credentialOffer = await prepareCredentialOffer();
+
+            // Act
+            const result = await runtimeServices1.consumption.openId4Vc.requestCredentials({ credentialOffer, credentialConfigurationIds: ["test"] });
+
+            // Assert
+            expect(result).toBeSuccessful();
+            expect(result.value.credentialResponses[0].claimsMetadata).toStrictEqual(testCredentialClaimsMetadata);
+        });
+
+        test("return namespaced claim metadata with an issued mdoc credential", async () => {
+            // Arrange
+            const credentialOffer = await prepareCredentialOffer("mdoc");
+
+            // Act
+            const result = await runtimeServices1.consumption.openId4Vc.requestCredentials({ credentialOffer, credentialConfigurationIds: ["mdoc"] });
+
+            // Assert
+            expect(result).toBeSuccessful();
+            expect(result.value.credentialResponses[0].claimsMetadata).toStrictEqual([
+                { path: ["org.iso.18013.5.1", "given_name"], mandatory: true },
+                { path: ["org.iso.18013.5.1", "family_name"], mandatory: true }
+            ]);
+        });
+
+        test("pass nested, indexed and wildcard claim paths through unchanged", async () => {
+            // Arrange
+            const claims = [
+                { path: ["names", null, "given_name"], display: [{ name: "Vorname", locale: "de-DE" }], svg_id: "given_name" },
+                { path: ["names", 0], mandatory: false },
+                { path: ["address", "street_address"], display: [{ name: "Street", locale: "en-US", description: "Street and house number" }] }
+            ];
+            const credentialOffer = await prepareCredentialOffer("array");
+            stubIssuerClaimsMetadata("array", claims);
+
+            // Act
+            const result = await runtimeServices1.consumption.openId4Vc.requestCredentials({ credentialOffer, credentialConfigurationIds: ["array"] });
+
+            // Assert
+            expect(result).toBeSuccessful();
+            expect(result.value.credentialResponses[0].claimsMetadata).toStrictEqual(claims);
+        });
+
+        test("reject a configuration whose claim metadata is malformed, as the OpenID4VCI library drops it from the known configurations", async () => {
+            // Arrange
+            const credentialOffer = await prepareCredentialOffer();
+            stubIssuerClaimsMetadata("test", [{ path: [] }]);
+
+            // Act
+            const result = await runtimeServices1.consumption.openId4Vc.requestCredentials({ credentialOffer, credentialConfigurationIds: ["test"] });
+
+            // Assert
+            expect(result).toBeAnError(/Unknown credential configuration: test/, /.+/);
+        });
+    });
 });
 
 describe("credential storage", () => {
@@ -728,6 +788,41 @@ describe("credential storage", () => {
         // Assert
         expect(result).toBeSuccessful();
         expect((result.value.content.value as VerifiableCredentialJSON).displayInformation).toEqual(credentialResponse.displayInformation);
+    });
+
+    test("preserve credential claim metadata", async () => {
+        // Arrange
+        const credentialResponses = [credentialResponse];
+
+        // Act
+        const result = await runtimeServices1.consumption.openId4Vc.storeCredentials({ credentialResponses });
+
+        // Assert
+        expect(result).toBeSuccessful();
+        expect((result.value.content.value as VerifiableCredentialJSON).claimsMetadata).toStrictEqual(testCredentialClaimsMetadata);
+        const retrieved = await runtimeServices1.consumption.attributes.getAttribute({ id: result.value.id });
+        expect((retrieved.value.content.value as VerifiableCredentialJSON).claimsMetadata).toStrictEqual(testCredentialClaimsMetadata);
+    });
+
+    test("store, load and present a credential without claim metadata", async () => {
+        // Arrange
+        const legacyResponse = { claimFormat: credentialResponse.claimFormat, encoded: credentialResponse.encoded, displayInformation: credentialResponse.displayInformation };
+        const stored = await runtimeServices1.consumption.openId4Vc.storeCredentials({ credentialResponses: [legacyResponse] });
+
+        // Act
+        const retrieved = await runtimeServices1.consumption.attributes.getAttribute({ id: stored.value.id });
+        const token = await runtimeServices1.consumption.openId4Vc.createPresentationToken({
+            attributeId: stored.value.id,
+            expiresAt: CoreDate.utc().add({ minutes: 1 }).toString(),
+            ephemeral: true
+        });
+
+        // Assert
+        expect(stored).toBeSuccessful();
+        expect(retrieved).toBeSuccessful();
+        expect((retrieved.value.content.value as VerifiableCredentialJSON).claimsMetadata).toBeUndefined();
+        expect(token).toBeSuccessful();
+        expect((token.value.content as TokenContentVerifiablePresentationJSON).claimsMetadata).toBeUndefined();
     });
 
     test("cache the credential logo", async () => {
@@ -1984,6 +2079,18 @@ describe("presentation", () => {
             );
         });
 
+        test("preserve claim metadata on a presentation token", async () => {
+            // Arrange
+            const expiresAt = CoreDate.utc().add({ minutes: 1 }).toString();
+
+            // Act
+            const result = await runtimeServices1.consumption.openId4Vc.createPresentationToken({ attributeId: storedCredential.id, expiresAt, ephemeral: true });
+
+            // Assert
+            expect(result).toBeSuccessful();
+            expect((result.value.content as TokenContentVerifiablePresentationJSON).claimsMetadata).toStrictEqual(testCredentialClaimsMetadata);
+        });
+
         test("reject token creation for a missing credential", async () => {
             // Arrange
             const expiresAt = CoreDate.utc().add({ minutes: 1 }).toString();
@@ -2389,6 +2496,44 @@ describe("request integration", () => {
         expect(result.value.response?.content.items).toEqual([{ "@type": "AcceptResponseItem", result: "Accepted" }]);
     });
 
+    test.each([
+        { name: "directly", prepare: () => Promise.resolve() },
+        {
+            name: "from the cache filled during acceptance validation",
+            prepare: (requestId: string) => runtimeServices2.consumption.incomingRequests.canAccept({ requestId, items: [{ accept: true }] })
+        }
+    ])("store the claim metadata of a credential received through a peer offer $name", async ({ prepare }) => {
+        // Arrange
+        const before = await runtimeServices2.consumption.attributes.getAttributes({ query: { "content.value.@type": "VerifiableCredential" } });
+        const offer = await eudiploClient.createIssuanceOffer({ credentialConfigurationIds: ["test"], flow: "pre_authorized_code" });
+        const requestId = await prepareIncomingRequest({ "@type": "ShareCredentialOfferRequestItem", mustBeAccepted: true, credentialOfferUrl: offer.uri });
+        await prepare(requestId);
+
+        // Act
+        const result = await runtimeServices2.consumption.incomingRequests.accept({ requestId, items: [{ accept: true }] });
+
+        // Assert
+        expect(result).toBeSuccessful();
+        const after = await runtimeServices2.consumption.attributes.getAttributes({ query: { "content.value.@type": "VerifiableCredential" } });
+        const added = after.value.filter((attribute) => !before.value.some((existing) => existing.id === attribute.id));
+        expect(added).toHaveLength(1);
+        expect((added[0].content.value as VerifiableCredentialJSON).claimsMetadata).toStrictEqual(testCredentialClaimsMetadata);
+    });
+
+    test("expose claim metadata in the credential offer request item DVO", async () => {
+        // Arrange
+        const offer = await eudiploClient.createIssuanceOffer({ credentialConfigurationIds: ["test"], flow: "pre_authorized_code" });
+        const requestId = await prepareIncomingRequest({ "@type": "ShareCredentialOfferRequestItem", mustBeAccepted: true, credentialOfferUrl: offer.uri });
+        const request = await runtimeServices2.consumption.incomingRequests.getRequest({ id: requestId });
+
+        // Act
+        const dvo = await runtimeServices2.expander.expandLocalRequestDTO(request.value);
+
+        // Assert
+        const item = dvo.items[0] as ShareCredentialOfferRequestItemDVO;
+        expect(item.credentialResponses?.[0].claimsMetadata).toStrictEqual(testCredentialClaimsMetadata);
+    });
+
     test("reject acceptance parameters selecting a non-matching credential", async () => {
         // Arrange
         const presentation = await eudiploClient.createPresentationRequest({ configId: "test" });
@@ -2563,6 +2708,17 @@ async function prepareCredentialOffer(configurationId = eudiploCredentialConfigu
     const offer = await eudiploClient.createIssuanceOffer({ responseType: "uri", credentialConfigurationIds: [configurationId], flow: "pre_authorized_code" });
     const resolved = await runtimeServices1.consumption.openId4Vc.resolveCredentialOffer({ credentialOfferUrl: offer.uri });
     return resolved.value.credentialOffer;
+}
+
+function stubIssuerClaimsMetadata(configurationId: string, claims: unknown) {
+    const metadataUrl = `${eudiploBaseUrl}/.well-known/openid-credential-issuer/issuers/test`;
+    issuerHandlers.set(metadataUrl, async (init) => {
+        const metadata = (await (await fetch(metadataUrl, init)).json()) as {
+            credential_configurations_supported: Record<string, { credential_metadata: Record<string, unknown> }>;
+        };
+        metadata.credential_configurations_supported[configurationId].credential_metadata.claims = claims;
+        return Response.json(metadata);
+    });
 }
 
 async function prepareAuthorizationCodeAccess() {

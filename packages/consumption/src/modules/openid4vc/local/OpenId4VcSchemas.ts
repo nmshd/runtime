@@ -20,6 +20,16 @@ export const displayInformationSchema = z
     )
     .optional();
 
+export const claimsMetadataSchema = z.array(
+    z
+        .object({
+            path: z.array(z.union([z.string(), z.number().int().nonnegative(), z.null()])).nonempty(),
+            mandatory: z.boolean().optional(),
+            display: z.array(z.object({ name: z.string().optional(), locale: z.string().optional() }).loose()).optional()
+        })
+        .loose()
+);
+
 export const credentialResponsesSchema = z.array(
     z.object({
         claimFormat: z.enum(["dc+sd-jwt", "mso_mdoc", "jwt_vc_json"]),
@@ -36,6 +46,7 @@ export const credentialResponsesSchema = z.array(
                     backgroundImage: z.string().optional()
                 })
             )
-            .optional()
+            .optional(),
+        claimsMetadata: claimsMetadataSchema.optional()
     })
 );
