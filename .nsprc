@@ -7,6 +7,7 @@
     "GHSA-72fp-85cc-g945": {},
     "GHSA-7c32-79xj-j3jp": {},
     "GHSA-98v3-7xjr-fg83": {},
+    "GHSA-9hmx-4f52-v64x": {},
     "GHSA-c859-jr93-m5j4": {},
     "GHSA-ffhw-4r4q-5cwv": {},
     "GHSA-g3hv-75wg-m249": {},
@@ -18,5 +19,6 @@
     "GHSA-p96f-8xj2-g85p": {},
     "GHSA-qv2w-fc3h-pm27": {},
     "GHSA-rgjp-p5j7-w36x": {},
-    "GHSA-wpwg-r92p-fjjh": {}
+    "GHSA-wpwg-r92p-fjjh": {},
+    "GHSA-xm6h-2993-3ch9": {}
 }
