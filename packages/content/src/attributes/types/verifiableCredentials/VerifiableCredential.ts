@@ -1,8 +1,13 @@
 import { serialize, type, validate } from "@js-soft/ts-serval";
-import type { OpenId4VcDisplayInformation, OpenId4VcJsonObject } from "../../../openid4vc";
+import {
+    type OpenId4VcClaimMetadata,
+    type OpenId4VcDisplayInformation,
+    type OpenId4VcJsonObject,
+    validateOpenId4VcClaimsMetadata,
+    validateOpenId4VcDisplayInformation
+} from "../../../openid4vc";
 import { AbstractAttributeValue, AbstractAttributeValueJSON, IAbstractAttributeValue } from "../../AbstractAttributeValue";
 import { RenderHints, RenderHintsEditType, RenderHintsTechnicalType, ValueHints } from "../../hints";
-import { PROPRIETARY_ATTRIBUTE_MAX_DESCRIPTION_LENGTH } from "../proprietary";
 import { DisplayInformationCachedImages, DisplayInformationCachedImagesJSON, IDisplayInformationCachedImages } from "./DisplayInformationCachedImages";
 
 export interface VerifiableCredentialJSON extends AbstractAttributeValueJSON {
@@ -11,6 +16,7 @@ export interface VerifiableCredentialJSON extends AbstractAttributeValueJSON {
     type: string;
     displayInformation?: OpenId4VcDisplayInformation[];
     displayInformationCachedImages?: DisplayInformationCachedImagesJSON[];
+    claimsMetadata?: OpenId4VcClaimMetadata[];
 }
 
 export interface IVerifiableCredential extends IAbstractAttributeValue {
@@ -18,6 +24,7 @@ export interface IVerifiableCredential extends IAbstractAttributeValue {
     type: string;
     displayInformation?: OpenId4VcDisplayInformation[];
     displayInformationCachedImages?: IDisplayInformationCachedImages[];
+    claimsMetadata?: OpenId4VcClaimMetadata[];
 }
 
 @type("VerifiableCredential")
@@ -32,12 +39,16 @@ export class VerifiableCredential extends AbstractAttributeValue implements IVer
 
     // Keep typed protocol JSON as plain data instead of SerVal JSONWrapper instances.
     @serialize({ any: true })
-    @validate({ nullable: true, max: PROPRIETARY_ATTRIBUTE_MAX_DESCRIPTION_LENGTH })
+    @validate({ nullable: true, customValidator: validateOpenId4VcDisplayInformation })
     public displayInformation?: OpenId4VcDisplayInformation[];
 
     @serialize()
     @validate({ nullable: true })
     public displayInformationCachedImages?: DisplayInformationCachedImages[];
+
+    @serialize({ any: true })
+    @validate({ nullable: true, customValidator: validateOpenId4VcClaimsMetadata })
+    public claimsMetadata?: OpenId4VcClaimMetadata[];
 
     public static get valueHints(): ValueHints {
         return ValueHints.from({});
