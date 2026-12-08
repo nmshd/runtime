@@ -1,4 +1,10 @@
-import { TokenContentVerifiablePresentation, VerifiableCredential, VerifiableCredentialJSON } from "../../src";
+import {
+    OPENID4VC_CLAIMS_METADATA_MAX_SERIALIZED_LENGTH,
+    OPENID4VC_DISPLAY_INFORMATION_MAX_SERIALIZED_LENGTH,
+    TokenContentVerifiablePresentation,
+    VerifiableCredential,
+    VerifiableCredentialJSON
+} from "../../src";
 
 test.each(["dc+sd-jwt", "mso_mdoc", "jwt_vc_json"])("preserves %s credentials and display information in JSON", (format) => {
     const credential: VerifiableCredentialJSON = {
@@ -28,6 +34,17 @@ test.each(["dc+sd-jwt", "mso_mdoc", "jwt_vc_json"])("preserves %s credentials an
     expect(restoredToken.toJSON().displayInformation).toStrictEqual(credential.displayInformation);
 });
 
+test("rejects displayInformation exceeding the maximum serialized length", () => {
+    const oversizedDisplayInformation = [{ name: "Test credential", logo: { uri: `data:image/png;base64,${"A".repeat(OPENID4VC_DISPLAY_INFORMATION_MAX_SERIALIZED_LENGTH)}` } }];
+
+    expect(() => VerifiableCredential.from({ type: "dc+sd-jwt", value: "encoded-credential", displayInformation: oversizedDisplayInformation })).toThrow(
+        OPENID4VC_DISPLAY_INFORMATION_MAX_SERIALIZED_LENGTH.toString()
+    );
+    expect(() => TokenContentVerifiablePresentation.from({ type: "dc+sd-jwt", value: "presentation", displayInformation: oversizedDisplayInformation })).toThrow(
+        OPENID4VC_DISPLAY_INFORMATION_MAX_SERIALIZED_LENGTH.toString()
+    );
+});
+
 describe("claimsMetadata", () => {
     const claimsMetadata = [
         { path: ["given_name"], mandatory: true, display: [{ name: "Given name", locale: "en-US" }] },
@@ -51,6 +68,17 @@ describe("claimsMetadata", () => {
 
         expect(restored.claimsMetadata).toStrictEqual(claimsMetadata);
         expect(restored.toJSON().claimsMetadata).toStrictEqual(claimsMetadata);
+    });
+
+    test("rejects claimsMetadata exceeding the maximum serialized length", () => {
+        const oversizedClaimsMetadata = [{ path: ["given_name"], display: [{ name: "x".repeat(OPENID4VC_CLAIMS_METADATA_MAX_SERIALIZED_LENGTH) }] }];
+
+        expect(() => VerifiableCredential.from({ type: "dc+sd-jwt", value: "encoded-credential", claimsMetadata: oversizedClaimsMetadata })).toThrow(
+            OPENID4VC_CLAIMS_METADATA_MAX_SERIALIZED_LENGTH.toString()
+        );
+        expect(() => TokenContentVerifiablePresentation.from({ type: "dc+sd-jwt", value: "presentation", claimsMetadata: oversizedClaimsMetadata })).toThrow(
+            OPENID4VC_CLAIMS_METADATA_MAX_SERIALIZED_LENGTH.toString()
+        );
     });
 
     test("deserializes JSON without claimsMetadata", () => {
