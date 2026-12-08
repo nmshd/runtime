@@ -34,7 +34,7 @@ describe("claimsMetadata", () => {
         { path: ["address", "street_address"], display: [{ name: "Straße", locale: "de-DE" }] },
         { path: ["nationalities", null] },
         { path: ["degrees", 0, "type"], mandatory: false },
-        { path: ["org.iso.18013.5.1", "family_name"], display: [{ name: "Family name" }], svg_id: "family_name" }
+        { path: ["org.iso.18013.5.1", "family_name"], display: [{ name: "Family name" }], customMember: "family_name" }
     ];
 
     test("round-trips claimsMetadata on a VerifiableCredential", () => {
