@@ -63,8 +63,8 @@
         "zod": "^4.6.5"
     },
     "devDependencies": {
-        "@js-soft/docdb-access-loki": "1.4.6",
-        "@js-soft/docdb-access-mongo": "1.4.6",
+        "@js-soft/docdb-access-loki": "1.4.7",
+        "@js-soft/docdb-access-mongo": "1.4.7",
         "@js-soft/node-logger": "1.2.26",
         "@types/lodash": "4.17.28",
         "ts-mockito": "2.6.1"

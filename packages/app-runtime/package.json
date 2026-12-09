@@ -26,7 +26,7 @@
         "test:compile": "tsc -p test/tsconfig.vitest.json"
     },
     "dependencies": {
-        "@js-soft/docdb-access-loki": "^1.4.2",
+        "@js-soft/docdb-access-loki": "^1.4.7",
         "@js-soft/logging-abstractions": "^1.2.5",
         "@nmshd/runtime": "*",
         "eventsource": "^5.0.0",
