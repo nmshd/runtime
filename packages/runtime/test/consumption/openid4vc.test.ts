@@ -2713,7 +2713,9 @@ async function prepareCredentialOffer(configurationId = eudiploCredentialConfigu
 function stubIssuerClaimsMetadata(configurationId: string, claims: unknown) {
     const metadataUrl = `${eudiploBaseUrl}/.well-known/openid-credential-issuer/issuers/test`;
     issuerHandlers.set(metadataUrl, async (init) => {
-        const metadata = (await (await fetch(metadataUrl, init)).json()) as {
+        const headers = new Headers(init?.headers);
+        headers.set("accept", "application/json");
+        const metadata = (await (await fetch(metadataUrl, { ...init, headers })).json()) as {
             credential_configurations_supported: Record<string, { credential_metadata: Record<string, unknown> }>;
         };
         metadata.credential_configurations_supported[configurationId].credential_metadata.claims = claims;

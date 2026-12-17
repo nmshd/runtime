@@ -1,8 +1,9 @@
 {
-    "$schema": "https://eudiplo.dev/schemas/v1/PresentationConfigFile.schema.json",
+    "$schema": "https://eudiplo.dev/schemas/v6/PresentationConfigFile.schema.json",
     "metadata": { "generation": 1 },
     "spec": {
         "id": "selective",
+        "allowUntrustedIssuers": true,
         "dcql_query": {
             "credentials": [
                 { "id": "name", "format": "dc+sd-jwt", "meta": { "vct_values": ["https://example.com/credentials/selective"] }, "claims": [{ "path": ["given_name"] }] }
