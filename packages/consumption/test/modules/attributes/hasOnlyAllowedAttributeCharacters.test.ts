@@ -1,4 +1,4 @@
-import { hasOnlyAllowedAttributeCharacters } from "../../../src/modules/attributes/AllowedAttributeCharacters";
+import { hasOnlyAllowedAttributeCharacters } from "../../../src/modules/attributes/hasOnlyAllowedAttributeCharacters";
 
 describe("hasOnlyAllowedAttributeCharacters", function () {
     test.each([

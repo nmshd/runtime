@@ -1,5 +1,7 @@
 const asciiRegex = /^[\t\n\r -~]*$/;
 
+// Sorted, non-overlapping, inclusive [from, to] ranges of allowed UTF-16 code units, searched by a binary search in isAllowedCodeUnit.
+// Single characters are kept as one-element ranges, so one search of at most 6 steps covers every character without a second lookup.
 const allowedRanges: readonly (readonly [number, number])[] = [
     [0x0009, 0x000a],
     [0x000d, 0x000d],
@@ -200,6 +202,31 @@ const allowedSequences: ReadonlySet<string> = new Set([
     "ụ̈"
 ]);
 
+export function hasOnlyAllowedAttributeCharacters(value: string): boolean {
+    if (asciiRegex.test(value)) return true;
+
+    let i = 0;
+    while (i < value.length) {
+        if (i + 1 < value.length && isCombiningMark(value.charCodeAt(i + 1))) {
+            // A letter followed by combining marks must match an entry of allowedSequences exactly, as these letters have no single code point.
+            // A base letter carries one or two combining marks ("C̆", "L̥̄"), or one mark joining a second letter ("K͟H"), so a sequence is 2 or 3 code units long.
+            // The longer one is tried first, as some extend a shorter one: "L̥̄" is "L̥" plus a macron.
+            if (allowedSequences.has(value.slice(i, i + 3))) i += 3;
+            else if (allowedSequences.has(value.slice(i, i + 2))) i += 2;
+            else return false;
+        } else if (isAllowedCodeUnit(value.charCodeAt(i))) {
+            i += 1;
+        } else {
+            return false;
+        }
+    }
+    return true;
+}
+
+function isCombiningMark(code: number): boolean {
+    return code >= 0x0300 && code <= 0x036f;
+}
+
 function isAllowedCodeUnit(code: number): boolean {
     let low = 0;
     let high = allowedRanges.length - 1;
@@ -211,26 +238,4 @@ function isAllowedCodeUnit(code: number): boolean {
         else return true;
     }
     return false;
-}
-
-function isCombiningMark(code: number): boolean {
-    return code >= 0x0300 && code <= 0x036f;
-}
-
-export function hasOnlyAllowedAttributeCharacters(value: string): boolean {
-    if (asciiRegex.test(value)) return true;
-
-    let i = 0;
-    while (i < value.length) {
-        if (i + 1 < value.length && isCombiningMark(value.charCodeAt(i + 1))) {
-            if (allowedSequences.has(value.slice(i, i + 3))) i += 3;
-            else if (allowedSequences.has(value.slice(i, i + 2))) i += 2;
-            else return false;
-        } else if (isAllowedCodeUnit(value.charCodeAt(i))) {
-            i += 1;
-        } else {
-            return false;
-        }
-    }
-    return true;
 }

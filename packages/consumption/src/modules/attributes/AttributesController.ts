@@ -27,7 +27,7 @@ import { ConsumptionCoreErrors } from "../../consumption/ConsumptionCoreErrors";
 import { ConsumptionError } from "../../consumption/ConsumptionError";
 import { ConsumptionIds } from "../../consumption/ConsumptionIds";
 import { flattenObject, ValidationResult } from "../common";
-import { hasOnlyAllowedAttributeCharacters } from "./AllowedAttributeCharacters";
+import { hasOnlyAllowedAttributeCharacters } from "./hasOnlyAllowedAttributeCharacters";
 import { AttributeCreatedEvent, AttributeDeletedEvent, AttributeForwardingDetailsChangedEvent, AttributeSucceededEvent, AttributeWasViewedAtChangedEvent } from "./events";
 import { AttributeForwardingDetails } from "./local/AttributeForwardingDetails";
 import { AttributeTagCollection, IAttributeTag } from "./local/AttributeTagCollection";
