@@ -34,7 +34,7 @@
     },
     "devDependencies": {
         "@eudiplo/sdk-core": "11.2.0",
-        "@js-soft/node-logger": "1.2.27",
+        "@js-soft/node-logger": "1.2.28",
         "@types/lodash": "4.17.28",
         "@types/lokijs": "1.5.14",
         "@types/luxon": "3.7.6"

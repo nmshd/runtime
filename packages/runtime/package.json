@@ -58,9 +58,9 @@
     },
     "devDependencies": {
         "@eudiplo/sdk-core": "11.2.0",
-        "@js-soft/docdb-access-loki": "1.4.7",
-        "@js-soft/docdb-access-mongo": "1.4.7",
-        "@js-soft/node-logger": "1.2.27",
+        "@js-soft/docdb-access-loki": "1.4.8",
+        "@js-soft/docdb-access-mongo": "1.4.8",
+        "@js-soft/node-logger": "1.2.28",
         "@nmshd/connector-sdk": "7.5.11",
         "@types/json-stringify-safe": "5.0.3",
         "@types/lodash": "4.17.28",
