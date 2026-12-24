@@ -2,7 +2,7 @@ import { GenericContainer, StartedTestContainer, Wait } from "testcontainers";
 import { resolve } from "node:path";
 
 export async function startEudiplo(): Promise<StartedTestContainer> {
-    return await new GenericContainer("ghcr.io/eudiplo/eudiplo:11.2.0@sha256:392a601d4173d22965949ed61af596870b07a95c307b7642fd232db26a1e4cd5")
+    return await new GenericContainer("ghcr.io/eudiplo/eudiplo:11.3.0@sha256:1eb88a81e6b4220bfb8605697669df0dba73c923d473de74e477a6d115b252d8")
         .withEnvironment({
             PUBLIC_URL: "http://localhost:3000", // eslint-disable-line @typescript-eslint/naming-convention
             MASTER_SECRET: "OgwrDcgVQQ2yZwcFt7kPxQm3nUF+X3etF6MdLTstZAY=", // eslint-disable-line @typescript-eslint/naming-convention
