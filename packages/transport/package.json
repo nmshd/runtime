@@ -61,7 +61,7 @@
         "@types/luxon": "3.7.6",
         "@types/qs": "6.15.1",
         "correlation-id": "5.2.0",
-        "testcontainers": "12.2.2",
+        "testcontainers": "12.2.4",
         "ts-mockito": "2.6.1"
     },
     "publishConfig": {
